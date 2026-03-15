@@ -1,8 +1,33 @@
 ![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg) ![](../../workflows/fpga/badge.svg)
 
-# Tiny Tapeout Verilog Project Template
+# UART-ALU Processor (Tiny Tapeout)
+
+A small processor that receives opcode and two operands over UART, computes the result with an 8-bit ALU, and sends the result back over UART.
 
 - [Read the documentation for project](docs/info.md)
+
+## Protocol and opcodes
+
+- **Frame:** Send 3 bytes (opcode, operand A, operand B); receive 1 byte (result). 8N1, same baud rate on both sides (e.g. 115200 at 10 MHz).
+- **Opcodes:** 0x00 NOP, 0x01 ADD, 0x02 SUB, 0x03 AND, 0x04 OR, 0x05 XOR, 0x06 SHL, 0x07 SHR. SHL/SHR use B[2:0] as shift count.
+
+## Wiring
+
+- **uio[0] = RX** (chip receives from host TX)
+- **uio[1] = TX** (chip sends to host RX)
+
+## Testing
+
+Tests need **Cocotb** and **Icarus Verilog**. Easiest: open the repo in VS Code/Cursor and use **Dev Container** (the container has the venv and tools). Then:
+
+- **`make`** — führt die funktionierenden Tests aus: **test-alu** + **test-uart**
+- **`make test-alu`** — nur ALU-Logik (alle 8 Opcodes)
+- `make test-uart` — UART-Loopback (RX→TX)
+- `make test-full` — voller UART-ALU-Integrationstest (kann noch Timeout haben)
+
+Without the dev container: install Cocotb and Icarus (`pip install cocotb`, `iverilog` via your OS), then run the same commands.
+
+**Hardware:** Connect a USB–serial adapter (115200 8N1) to RX/TX and send three bytes; read one byte result.
 
 ## What is Tiny Tapeout?
 
